@@ -1,0 +1,62 @@
+# `rtci-gov` — Federal, Defense & Regulated Compliance Pack for `rtci`
+
+**Turnkey NSA CNSA 2.0, FIPS 140-3, DoD PKI CRL/OCSP, NIST SP 800-53 SHA-384 SIEM audit logging, and runtime CycloneDX 1.6 CBOM automation for US government contractors, defense primes, robotics/UAS teams, and regulated enterprises.**
+
+> **Core `rtci` remains 100% permissive open-source (`MIT OR Apache-2.0`) forever.**
+> `rtci-gov` is an optional, standalone compliance layer dual-licensed under **AGPL-3.0-only** (free for open-source projects) or a flat-rate **Brainwires Commercial Federal License** ($10,000/company/year — zero per-seat fees, zero per-device royalties, micro-purchase friendly). See [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md).
+
+---
+
+## What `rtci-gov` Provides
+
+| Capability | Module | Standards Covered |
+| --- | --- | --- |
+| **1-Call Federal Profiles** | `rtci_gov::profile::FederalProfile` | `Cnsa20StrictPurePqc` (ML-KEM-1024 `0x0202` + ML-DSA-87 `0x0906`), `Cnsa20StrictHybrid`, `Cnsa20Transitional`, `FedRampHighFips` — configures `rtci`, `rtci-turn`, and `rtci-sframe` together with fail-closed FIPS 140-3 enforcement |
+| **DoD PKI Chain + CRL/OCSP Verifier** | `rtci_gov::pki::DodPkiVerifier` | X.509 trust-anchor verification, DER/PEM CRL revocation enforcement with freshness checks, pluggable OCSP status verifier, and structured peer identity extraction (`CN`, `DN`, `SAN`, serial) |
+| **Tamper-Evident NIST SP 800-53 SIEM Audit Trail** | `rtci_gov::audit::AuditTrail` | SHA-384 hash-chained NDJSON (`AU-2` / `AU-3` / `AU-9`) recording handshake outcomes, RFC 9266 DTLS channel binding hashes, PKI decisions, and FIPS POST status with offline `verify_chain()` |
+| **Runtime CycloneDX 1.6 CBOM Exporter** | `rtci_gov::cbom::export_runtime_cbom` | Generates valid CycloneDX 1.6 Cryptographic Bill of Materials JSON reflecting the live binary's `FederalProfile`, FIPS 140-3 status, and active OIDs |
+| **ATO / Procurement Documentation Pack** | `docs/` | [CISA Self-Attestation Template](docs/CISA_SELF_ATTESTATION_TEMPLATE.md), [NIST SP 800-53 Rev. 5 Mapping](docs/NIST_800_53_CONTROL_MAPPING.md), [Air-Gapped SCIF Build Runbook](docs/AIRGAPPED_SCIF_BUILD.md) |
+
+---
+
+## Quick Start
+
+```rust
+use std::sync::Arc;
+use rtci::crypto::providers::AwsLcRsProvider;
+use rtci_gov::audit::{AuditTrail, SecurityEventKind};
+use rtci_gov::cbom::export_runtime_cbom;
+use rtci_gov::profile::FederalProfile;
+
+let provider = Arc::new(AwsLcRsProvider::new());
+let profile = FederalProfile::Cnsa20StrictPurePqc;
+
+// 1. Build a fail-closed SettingEngine (FIPS 140-3 + pure ML-KEM-1024 + ML-DSA-87 + AES-256-GCM)
+let settings = profile.build_setting_engine(provider.clone())?;
+
+// 2. Emit SHA-384 hash-chained NIST SP 800-53 SIEM audit entries
+let mut audit = AuditTrail::new("uas-video-relay", provider.clone());
+let entry = audit.record(
+    1_798_761_600,
+    SecurityEventKind::FipsPostCheck {
+        fips_mode: rtci::crypto::providers::is_fips_mode(),
+        profile: profile.as_str().to_owned(),
+    },
+    true,
+)?;
+println!("{}", entry.to_ndjson()?);
+
+// 3. Export a live CycloneDX 1.6 CBOM for ATO / continuous monitoring
+let cbom_json = export_runtime_cbom(profile, "uas-video-relay", "1.0.0")?;
+```
+
+---
+
+## Licensing
+
+- **Open Source:** GNU Affero General Public License v3.0 only (`AGPL-3.0-only`). See [LICENSE-AGPL-3.0](LICENSE-AGPL-3.0).
+- **Commercial Federal / Enterprise License:** Proprietary deployment without AGPL-3.0 source-disclosure obligations — **$10,000 / company / year** (unlimited products, engineers, seats, and deployed endpoints). See [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md) or email `licensing@rtci.dev`.
+
+---
+
+*Copyright © 2026 Brainwires, Inc. All rights reserved.*

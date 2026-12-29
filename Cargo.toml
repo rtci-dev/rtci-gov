@@ -1,0 +1,43 @@
+[package]
+name = "rtci-gov"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+authors = ["Brainwires, Inc. <licensing@rtci.dev>"]
+description = "Federal, Defense & Regulated Compliance Pack for rtci (NSA CNSA 2.0, FIPS 140-3, DoD PKI CRL/OCSP, NIST SP 800-53 SHA-384 SIEM audit trails, CycloneDX 1.6 CBOM)"
+license = "AGPL-3.0-only"
+repository = "https://github.com/rtci-dev/rtci-gov"
+homepage = "https://rtci.dev"
+keywords = ["webrtc", "cnsa-2", "fips", "dod-pki", "cbom"]
+categories = ["cryptography", "network-programming", "authentication"]
+readme = "README.md"
+
+[features]
+default = ["crypto-aws-lc-rs"]
+crypto-aws-lc-rs = [
+    "rtci/crypto-aws-lc-rs",
+    "rtci-turn/crypto-aws-lc-rs",
+    "rtci-sframe/crypto-aws-lc-rs",
+]
+crypto-aws-lc-fips = [
+    "crypto-aws-lc-rs",
+    "rtci/crypto-aws-lc-fips",
+    "rtci-turn/crypto-aws-lc-fips",
+    "rtci-sframe/crypto-aws-lc-fips",
+]
+
+[dependencies]
+# Core rtci crates remain MIT OR Apache-2.0.
+# Pinned to rtci-dev/rtci master (post-PR #247); switch to `version = "1.7"` on crates.io release.
+rtci = { git = "https://github.com/rtci-dev/rtci", rev = "4933e536794ac405d932ba5f39eb79afd807fa06", default-features = false }
+rtci-turn = { git = "https://github.com/rtci-dev/rtci", rev = "4933e536794ac405d932ba5f39eb79afd807fa06", default-features = false, features = ["server", "tls"] }
+rtci-sframe = { git = "https://github.com/rtci-dev/rtci", rev = "4933e536794ac405d932ba5f39eb79afd807fa06", default-features = false }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+x509-parser = "0.16"
+
+[dev-dependencies]
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem", "x509-parser"] }
+time = "0.3"

@@ -1,0 +1,37 @@
+                    GNU AFFERO GENERAL PUBLIC LICENSE
+                       Version 3, 19 November 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+===========================================================================
+Copyright (C) 2026 Brainwires, Inc. <licensing@rtci.dev>
+
+This software (`rtci-gov`) is dual-licensed:
+1. Under the terms of the GNU Affero General Public License, version 3
+   only (AGPL-3.0-only) as published by the Free Software Foundation.
+   The complete canonical text of GNU AGPL v3.0 is incorporated by
+   reference from https://www.gnu.org/licenses/agpl-3.0.txt and SPDX
+   identifier `AGPL-3.0-only`.
+2. Alternatively, under the Brainwires Commercial Federal & Enterprise
+   License (`COMMERCIAL_LICENSE.md`), which waives all AGPL-3.0 copyleft
+   and source-disclosure obligations for proprietary, defense, aerospace,
+   and commercial deployments.
+
+Summary of key AGPL-3.0-only obligations when NOT using a Commercial License:
+- If you modify this Program and allow users to interact with it remotely
+  through a computer network (including WebRTC signaling, SFU, TURN, or
+  remote-access servers), your modified version must prominently offer all
+  users interacting with it remotely an opportunity to receive the
+  Corresponding Source of your combined work under AGPL-3.0-only.
+- If you distribute binaries incorporating this Program (including embedded
+  firmware, desktop/mobile clients, or defense/contractor deliverables),
+  you must provide the complete Corresponding Source of the combined work
+  under AGPL-3.0-only.
+- There is NO WARRANTY for this Program, to the extent permitted by
+  applicable law.
+
+To obtain a Commercial License waiving AGPL-3.0 obligations, see
+COMMERCIAL_LICENSE.md or contact licensing@rtci.dev.
+===========================================================================
