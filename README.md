@@ -85,8 +85,8 @@ let cbom_json = export_runtime_cbom(profile, "uas-video-relay", "1.0.0")?;
 
 - **Open Source:** GNU Affero General Public License v3.0 only (`AGPL-3.0-only`). See [LICENSE-AGPL-3.0](LICENSE-AGPL-3.0).
 - **Commercial Federal / Enterprise License:** Proprietary deployment without AGPL-3.0 source-disclosure obligations — **$10,000 / company / year** (unlimited products, engineers, seats, and deployed endpoints):
-  - [**Buy Federal Contractor License ($10,000/yr) →**](https://buy.stripe.com/14AcN6dnQ3OU3Bl4qhcQU00)
-  - [**Buy Defense Prime / Multi-Program OEM License ($35,000/yr) →**](https://buy.stripe.com/cNi7sM3Ng0CI9ZJ6ypcQU01)
+  - [**Buy Federal Contractor License ($10,000 / 1-yr — ACH or Card) →**](https://buy.stripe.com/00w14obfI5X2dbVf4VcQU03)
+  - [**Buy Defense Prime / Multi-Program OEM License ($35,000 / 1-yr — ACH or Card) →**](https://buy.stripe.com/7sYbJ25Vo5X27RBe0RcQU02)
   - For Purchase Orders, ACH/Wire, or perpetual buyouts: see [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md) or email `josh@brainwires.net`.
 
 ---
