@@ -7,6 +7,35 @@
 
 ---
 
+## Architecture & Enforcement Flow
+
+```mermaid
+flowchart LR
+  subgraph Caller["Defense / Federal / GovTech Application"]
+    APP["UAS · Robotics · Telehealth · Tactical KVM"]
+  end
+
+  subgraph Gov["rtci-gov v0.1.0 (#![forbid(unsafe_code)] · AGPL-3.0 OR Commercial)"]
+    PROF["FederalProfile\nCnsa20StrictPurePqc / Hybrid\nTransitional / FedRAMP High"]
+    PKI["DodPkiVerifier\nDoD Root/Intermediate CA\nSigned CRL Freshness · OCSP"]
+    AUD["AuditTrail (NIST SP 800-53)\nSHA-384 Hash-Chained NDJSON\nRFC 9266 Channel Binding Digest"]
+    CBOM["Runtime CBOM Exporter\nCycloneDX 1.6 JSON"]
+  end
+
+  subgraph Core["rtci v1.7.0 (MIT OR Apache-2.0) + aws-lc-fips-sys"]
+    RTCI["rtci + rtci-dtls\nPure ML-KEM-1024 (0x0202)\nML-DSA-87 (0x0906) · FIPS Guard"]
+    TURN["rtci-turn\nturns: TLS 1.3 · DoD mTLS\nRFC 8489 SHA-256-Only Auth"]
+    SF["rtci-sframe\nAES-256-GCM-SHA512-128 E2EE"]
+  end
+
+  APP --> PROF & PKI & AUD & CBOM
+  PROF --> RTCI & TURN & SF
+  PKI --> RTCI & TURN
+  RTCI -.->|Handshake + Binding| AUD
+```
+
+---
+
 ## What `rtci-gov` Provides
 
 | Capability | Module | Standards Covered |
