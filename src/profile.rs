@@ -10,7 +10,12 @@ use rtci::crypto::{
 use rtci::peer_connection::configuration::setting_engine::{
     Cnsa20Policy, SettingEngine, SettingEngineBuilder,
 };
+use rtci::peer_connection::configuration::{
+    RTCConfiguration, RTCConfigurationBuilder, RTCIceServer, RTCIceTransportPolicy,
+};
+use rtci::stun::password_algorithm::PASSWORD_ALGORITHM_SHA256;
 use rtci_sframe::CipherSuite as SframeCipherSuite;
+use rtci_turn::client::ClientConfig as TurnClientConfig;
 use rtci_turn::server::{Server as TurnServer, TlsServerConfig as TurnTlsServerConfig};
 use serde::{Deserialize, Serialize};
 
@@ -156,6 +161,27 @@ impl FederalProfile {
     #[must_use]
     pub fn apply_to_turn_server(self, server: TurnServer) -> TurnServer {
         server.with_require_sha256_auth(true)
+    }
+
+    /// Hardens a sans-I/O `rtci-turn` [`TurnClientConfig`] for federal compliance: locks client
+    /// long-term credential negotiation exclusively to RFC 8489 `PASSWORD-ALGORITHM = SHA-256`
+    /// (`0x0002`), preventing downgrade to MD5.
+    #[must_use]
+    pub fn apply_to_turn_client(self, mut cfg: TurnClientConfig) -> TurnClientConfig {
+        cfg.password_algorithms = vec![PASSWORD_ALGORITHM_SHA256];
+        cfg
+    }
+
+    /// Builds a SCIF / zero-LAN-leakage [`RTCConfiguration`] locked to
+    /// [`RTCIceTransportPolicy::Relay`] so internal enclave host addresses are never gathered or
+    /// disclosed via ICE/STUN candidates (compatible with OMB M-21-07 IPv6-only & dual-stack
+    /// `turns:` relays).
+    #[must_use]
+    pub fn scif_relay_only_ice_config(self, ice_servers: Vec<RTCIceServer>) -> RTCConfiguration {
+        RTCConfigurationBuilder::new()
+            .with_ice_servers(ice_servers)
+            .with_ice_transport_policy(RTCIceTransportPolicy::Relay)
+            .build()
     }
 
     /// Hardens a `turns:` [`TurnTlsServerConfig`] for federal compliance (TLS 1.3-only,

@@ -28,3 +28,11 @@ jobs:
         env:
           RUSTDOCFLAGS: "-D warnings"
         run: cargo doc --no-deps
+
+  fips:
+    name: FIPS 140-3 (crypto-aws-lc-fips)
+    runs-on: denext-linux-x64
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test with CMVP FIPS 140-3 module (aws-lc-fips-sys)
+        run: cargo test --no-default-features --features crypto-aws-lc-fips --all-targets

@@ -15,16 +15,16 @@ flowchart LR
     APP["UAS · Robotics · Telehealth · Tactical KVM"]
   end
 
-  subgraph Gov["rtci-gov v0.1.0 (#![forbid(unsafe_code)] · AGPL-3.0 OR Commercial)"]
-    PROF["FederalProfile\nCnsa20StrictPurePqc / Hybrid\nTransitional / FedRAMP High"]
-    PKI["DodPkiVerifier\nDoD Root/Intermediate CA\nSigned CRL Freshness · OCSP"]
-    AUD["AuditTrail (NIST SP 800-53)\nSHA-384 Hash-Chained NDJSON\nRFC 9266 Channel Binding Digest"]
+  subgraph Gov["rtci-gov v0.2.0 (#![forbid(unsafe_code)] · AGPL-3.0 OR Commercial)"]
+    PROF["FederalProfile\nCnsa20StrictPurePqc / Hybrid\nFedRAMP High · SCIF Relay-Only"]
+    PKI["DodPkiVerifier\nMulti-Tier DoD Root→Inter→Leaf\nRFC 5280 · SPKI · CRL · OCSP"]
+    AUD["AuditTrail (NIST SP 800-53)\nSHA-384 Hash-Chained NDJSON\nRestart-Resumable Chain"]
     CBOM["Runtime CBOM Exporter\nCycloneDX 1.6 JSON"]
   end
 
-  subgraph Core["rtci v1.7.0 (MIT OR Apache-2.0) + aws-lc-fips-sys"]
+  subgraph Core["rtci v1.7.1 (MIT OR Apache-2.0) + aws-lc-fips-sys"]
     RTCI["rtci + rtci-dtls\nPure ML-KEM-1024 (0x0202)\nML-DSA-87 (0x0906) · FIPS Guard"]
-    TURN["rtci-turn\nturns: TLS 1.3 · DoD mTLS\nRFC 8489 SHA-256-Only Auth"]
+    TURN["rtci-turn\nturns: TLS 1.3 · DoD mTLS + CRL\nRFC 8489 SHA-256-Only Auth"]
     SF["rtci-sframe\nAES-256-GCM-SHA512-128 E2EE"]
   end
 
@@ -40,9 +40,9 @@ flowchart LR
 
 | Capability | Module | Standards Covered |
 | --- | --- | --- |
-| **1-Call Federal Profiles** | `rtci_gov::profile::FederalProfile` | `Cnsa20StrictPurePqc` (ML-KEM-1024 `0x0202` + ML-DSA-87 `0x0906`), `Cnsa20StrictHybrid`, `Cnsa20Transitional`, `FedRampHighFips` — configures `rtci`, `rtci-turn`, and `rtci-sframe` together with fail-closed FIPS 140-3 enforcement |
-| **DoD PKI Chain + CRL/OCSP Verifier** | `rtci_gov::pki::DodPkiVerifier` | X.509 trust-anchor verification, DER/PEM CRL revocation enforcement with freshness checks, pluggable OCSP status verifier, and structured peer identity extraction (`CN`, `DN`, `SAN`, serial) |
-| **Tamper-Evident NIST SP 800-53 SIEM Audit Trail** | `rtci_gov::audit::AuditTrail` | SHA-384 hash-chained NDJSON (`AU-2` / `AU-3` / `AU-9`) recording handshake outcomes, RFC 9266 DTLS channel binding hashes, PKI decisions, and FIPS POST status with offline `verify_chain()` |
+| **1-Call Federal Profiles** | `rtci_gov::profile::FederalProfile` | `Cnsa20StrictPurePqc` (ML-KEM-1024 `0x0202` + ML-DSA-87 `0x0906`), `Cnsa20StrictHybrid`, `Cnsa20Transitional`, `FedRampHighFips` — configures `rtci`, `rtci-turn` server/client (SHA-256-only), SCIF `Relay`-only ICE, and `rtci-sframe` with fail-closed FIPS 140-3 |
+| **DoD PKI Multi-Tier Chain + CRL/OCSP Verifier** | `rtci_gov::pki::DodPkiVerifier` | Multi-tier Root → Intermediate → Leaf chain walking, RFC 5280 `BasicConstraints`/`pathLenConstraint`/`KeyUsage`/`ExtendedKeyUsage`, CNSA 2.0 signature + SPKI enforcement, signed CRL freshness, fail-closed OCSP, and 1-call `into_dtls_verify_callback` |
+| **Tamper-Evident NIST SP 800-53 SIEM Audit Trail** | `rtci_gov::audit::AuditTrail` | SHA-384 hash-chained NDJSON (`AU-2` / `AU-3` / `AU-9`) with RFC 9266 DTLS channel binding digests, `resume_from_chain()` across restarts, and offline `verify_ndjson_chain()` |
 | **Runtime CycloneDX 1.6 CBOM Exporter** | `rtci_gov::cbom::export_runtime_cbom` | Generates valid CycloneDX 1.6 Cryptographic Bill of Materials JSON reflecting the live binary's `FederalProfile`, FIPS 140-3 status, and active OIDs |
 | **ATO / Procurement Documentation Pack** | `docs/` | [CISA Self-Attestation Template](docs/CISA_SELF_ATTESTATION_TEMPLATE.md), [NIST SP 800-53 Rev. 5 Mapping](docs/NIST_800_53_CONTROL_MAPPING.md), [Air-Gapped SCIF Build Runbook](docs/AIRGAPPED_SCIF_BUILD.md) |
 

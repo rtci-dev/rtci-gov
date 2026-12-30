@@ -92,6 +92,16 @@ pub enum GovError {
         detail: String,
     },
 
+    /// An X.509 RFC 5280 structural constraint (`BasicConstraints`, `KeyUsage`, `ExtendedKeyUsage`,
+    /// or `pathLenConstraint`) was violated.
+    #[error("certificate `{subject}` failed X.509 constraint check: {detail}")]
+    InvalidCertificateConstraint {
+        /// Subject DN.
+        subject: String,
+        /// Violated constraint detail.
+        detail: String,
+    },
+
     /// Cryptographic hash or verification error from `rtci-crypto`.
     #[error("cryptographic operation failed: {0}")]
     Crypto(String),

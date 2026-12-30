@@ -19,8 +19,9 @@ replace-with = "vendored-sources"
 directory = "vendor"
 EOF
 
-# 3. Package and hash for cross-domain / air-gap transfer
+# 3. Package and hash for cross-domain / air-gap transfer (CNSA 2.0 SHA-384 + SHA-256)
 tar -czf rtci-gov-scif-bundle.tar.gz Cargo.toml Cargo.lock .cargo/ vendor/ src/ docs/
+sha384sum rtci-gov-scif-bundle.tar.gz > rtci-gov-scif-bundle.tar.gz.sha384
 sha256sum rtci-gov-scif-bundle.tar.gz > rtci-gov-scif-bundle.tar.gz.sha256
 ```
 
@@ -30,7 +31,8 @@ Required pre-installed OS tools (zero network access): `rustc 1.92+`, `cargo`, `
 `go`, `perl`, and `cc`/`clang`.
 
 ```bash
-# Verify integrity of transferred archive
+# Verify integrity of transferred archive (SHA-384 required for CNSA 2.0)
+sha384sum -c rtci-gov-scif-bundle.tar.gz.sha384
 sha256sum -c rtci-gov-scif-bundle.tar.gz.sha256
 tar -xzf rtci-gov-scif-bundle.tar.gz
 

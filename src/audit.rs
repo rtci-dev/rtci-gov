@@ -152,6 +152,37 @@ impl AuditTrail {
         }
     }
 
+    /// Resumes an existing persisted SHA-384 audit trail across process restarts without resetting
+    /// the chain to [`GENESIS_HASH_HEX`].
+    ///
+    /// Pass the `sequence` and `entry_hash` of the last flushed [`SecurityAuditEvent`]; the next
+    /// call to [`record`](Self::record) emits `last_sequence + 1` chained to `last_hash`.
+    pub fn resume_from_chain(
+        service: impl Into<String>,
+        provider: Arc<dyn RTCCryptoProvider>,
+        last_sequence: u64,
+        last_hash: impl Into<String>,
+    ) -> Result<Self, GovError> {
+        let last_hash = last_hash.into();
+        if last_hash.len() != 96
+            || !last_hash
+                .bytes()
+                .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+        {
+            return Err(GovError::AuditChainBroken {
+                sequence: last_sequence,
+                detail: "last_hash must be a 96-character lowercase hex SHA-384 digest".to_owned(),
+            });
+        }
+        Ok(Self {
+            service: service.into(),
+            provider,
+            sequence: last_sequence,
+            last_hash,
+            entries: Vec::new(),
+        })
+    }
+
     /// Appends a new hash-chained event at caller-supplied `timestamp_unix` (deterministic; reads
     /// no ambient clock) and returns the sealed [`SecurityAuditEvent`].
     pub fn record(

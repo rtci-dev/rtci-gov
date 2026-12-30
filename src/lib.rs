@@ -26,5 +26,5 @@ pub use audit::{
 };
 pub use cbom::{build_runtime_cbom_value, export_runtime_cbom};
 pub use error::GovError;
-pub use pki::{DodPkiVerifier, OcspStatusChecker, OcspVerdict, VerifiedPeerIdentity};
+pub use pki::{DodPkiVerifier, OcspStatusChecker, OcspVerdict, RequiredEku, VerifiedPeerIdentity};
 pub use profile::{FederalProfile, RuntimePosture};
