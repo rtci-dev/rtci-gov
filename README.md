@@ -79,6 +79,33 @@ println!("{}", entry.to_ndjson()?);
 let cbom_json = export_runtime_cbom(profile, "uas-video-relay", "1.0.0")?;
 ```
 
+## Dodo, Denext & Deno Opt-In (`rtci-gov-ffi` + `js/`)
+
+Applications running on stock MIT **Dodo**, **Denext**, or **Deno** can opt into `rtci-gov`
+without modifying or forking the runtime binary using the native C ABI shared library
+(`crates/rtci-gov-ffi`) and zero-dependency TypeScript wrapper (`js/mod.ts` via `Deno.dlopen`):
+
+```bash
+cargo build --release -p rtci-gov-ffi --no-default-features --features crypto-aws-lc-fips
+```
+
+```ts
+import { loadRtciGov } from "./rtci-gov/js/mod.ts";
+
+using gov = loadRtciGov();
+const session = gov.createFederalPeerConnection({
+  profile: "cnsa-2.0-strict-pure-pqc",
+  serviceName: "tactical-comms",
+  enforceFips: true,
+  scifRelayOnly: true,
+  rtcConfiguration: {
+    iceServers: [{ urls: "turns:turn.enclave.mil:5349", username: "u", credential: "p" }],
+  },
+});
+```
+
+See [js/README.md](js/README.md) and [crates/rtci-gov-ffi/include/rtci_gov.h](crates/rtci-gov-ffi/include/rtci_gov.h) for full TypeScript and C/C++ integration details.
+
 ---
 
 ## Licensing

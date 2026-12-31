@@ -1,3 +1,7 @@
+[workspace]
+members = [".", "crates/rtci-gov-ffi"]
+resolver = "3"
+
 [package]
 name = "rtci-gov"
 version = "0.2.0"

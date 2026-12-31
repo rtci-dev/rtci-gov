@@ -1,0 +1,8 @@
+{
+  "name": "@rtci/gov",
+  "version": "0.2.0",
+  "exports": "./mod.ts",
+  "tasks": {
+    "test": "deno test --allow-ffi --allow-env --allow-read --allow-net=turn-scif.internal:5349 mod_test.ts"
+  }
+}

@@ -1,0 +1,30 @@
+[package]
+name = "rtci-gov-ffi"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.92"
+authors = ["Brainwires, Inc. <josh@brainwires.net>"]
+description = "C ABI / Deno.dlopen FFI shared library for rtci-gov (Dodo, Denext, Deno, Node, C/C++ opt-in for NSA CNSA 2.0, FIPS 140-3, DoD PKI, NIST SP 800-53 SIEM audit trails, CycloneDX 1.6 CBOM)"
+license = "AGPL-3.0-only"
+repository = "https://github.com/rtci-dev/rtci-gov"
+homepage = "https://rtci.dev"
+
+[lib]
+name = "rtci_gov_ffi"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["crypto-aws-lc-rs"]
+crypto-aws-lc-rs = ["rtci-gov/crypto-aws-lc-rs", "rtci/crypto-aws-lc-rs"]
+crypto-aws-lc-fips = ["crypto-aws-lc-rs", "rtci-gov/crypto-aws-lc-fips", "rtci/crypto-aws-lc-fips"]
+
+[dependencies]
+rtci-gov = { path = "../..", default-features = false }
+rtci = { version = "1.7.1", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+x509-parser = "0.16"
+
+[dev-dependencies]
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem", "x509-parser"] }
+time = "0.3"
